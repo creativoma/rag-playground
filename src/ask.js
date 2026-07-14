@@ -42,7 +42,9 @@ async function generate(modelName, prompt) {
   const data = await res.json();
   const elapsedMs = Date.now() - start;
   const tokensPerSecond =
-    data.eval_count && data.eval_duration ? +(data.eval_count / (data.eval_duration / 1e9)).toFixed(1) : null;
+    data.eval_count && data.eval_duration
+      ? +(data.eval_count / (data.eval_duration / 1e9)).toFixed(1)
+      : null;
 
   return {
     answer: data.response,

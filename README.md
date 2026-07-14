@@ -137,18 +137,18 @@ time, and tokens/sec side by side.
 
 All settings are controlled via environment variables. Copy `.env.example` to `.env` to override defaults.
 
-| Variable          | Default                 | Description                          |
-| ----------------- | ----------------------- | ------------------------------------ |
-| `CHROMA_URL`      | `http://localhost:8000`  | ChromaDB endpoint                    |
-| `OLLAMA_URL`      | `http://localhost:11434` | Ollama endpoint                      |
-| `COLLECTION_NAME` | `codebase`               | ChromaDB collection name             |
-| `LLM_MODEL`       | `mistral`                | Ollama model for answers             |
-| `EMBED_MODEL`     | `nomic-embed-text`       | Ollama model for embeddings          |
-| `CHUNK_SIZE`      | `800`                    | Max characters per chunk             |
-| `CHUNK_OVERLAP`   | `120`                    | Overlap between chunks (in chars)    |
-| `TOP_K`           | `5`                      | Number of chunks retrieved per query |
+| Variable          | Default                  | Description                                                        |
+| ----------------- | ------------------------ | ------------------------------------------------------------------ |
+| `CHROMA_URL`      | `http://localhost:8000`  | ChromaDB endpoint                                                  |
+| `OLLAMA_URL`      | `http://localhost:11434` | Ollama endpoint                                                    |
+| `COLLECTION_NAME` | `codebase`               | ChromaDB collection name                                           |
+| `LLM_MODEL`       | `mistral`                | Ollama model for answers                                           |
+| `EMBED_MODEL`     | `nomic-embed-text`       | Ollama model for embeddings                                        |
+| `CHUNK_SIZE`      | `800`                    | Max characters per chunk                                           |
+| `CHUNK_OVERLAP`   | `120`                    | Overlap between chunks (in chars)                                  |
+| `TOP_K`           | `5`                      | Number of chunks retrieved per query                               |
 | `TEMPERATURE`     | `0.2`                    | LLM sampling temperature (low = more consistent, grounded answers) |
-| `SERVER_PORT`     | `3001`                   | Port for the API server (`pnpm run server`) |
+| `SERVER_PORT`     | `3001`                   | Port for the API server (`pnpm run server`)                        |
 
 To use a different LLM (e.g. llama3, codellama):
 
