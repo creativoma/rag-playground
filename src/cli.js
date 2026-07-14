@@ -12,10 +12,15 @@ try {
   process.exit(1);
 }
 
+function printResult({ answer, chunks }) {
+  console.log("\nCHUNKS USED:");
+  chunks.forEach((c) => console.log(`  - ${c.file} (chunk ${c.chunkIndex ?? "?"})`));
+  console.log("\nANSWER:\n", answer);
+}
+
 if (question) {
   try {
-    const answer = await ask(store, question);
-    console.log("\nANSWER:\n", answer);
+    printResult(await ask(store, question));
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
@@ -32,8 +37,8 @@ if (question) {
         return;
       }
       try {
-        const answer = await ask(store, q);
-        console.log("\nANSWER:\n", answer, "\n");
+        printResult(await ask(store, q));
+        console.log();
       } catch (err) {
         console.error(`Error: ${err.message}\n`);
       }
