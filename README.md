@@ -110,6 +110,27 @@ Question: exit
 pnpm run dev
 ```
 
+### Web UI (compare two models side by side)
+
+Start the API server:
+
+```bash
+pnpm run server
+```
+
+In another terminal, start the UI:
+
+```bash
+cd web
+pnpm install
+pnpm run dev
+```
+
+Open the URL Vite prints (usually `http://localhost:5173`). The UI shows two columns, each
+with its own model picker (populated from `ollama list`, minus embedding-only models). Ask a
+question once and it's sent to both models in parallel, so you can compare answers, response
+time, and tokens/sec side by side.
+
 ---
 
 ## Configuration
@@ -118,13 +139,16 @@ All settings are controlled via environment variables. Copy `.env.example` to `.
 
 | Variable          | Default                 | Description                          |
 | ----------------- | ----------------------- | ------------------------------------ |
-| `CHROMA_URL`      | `http://localhost:8000` | ChromaDB endpoint                    |
-| `COLLECTION_NAME` | `codebase`              | ChromaDB collection name             |
-| `LLM_MODEL`       | `mistral`               | Ollama model for answers             |
-| `EMBED_MODEL`     | `nomic-embed-text`      | Ollama model for embeddings          |
-| `CHUNK_SIZE`      | `800`                   | Max characters per chunk             |
-| `CHUNK_OVERLAP`   | `120`                   | Overlap between chunks (in chars)    |
-| `TOP_K`           | `5`                     | Number of chunks retrieved per query |
+| `CHROMA_URL`      | `http://localhost:8000`  | ChromaDB endpoint                    |
+| `OLLAMA_URL`      | `http://localhost:11434` | Ollama endpoint                      |
+| `COLLECTION_NAME` | `codebase`               | ChromaDB collection name             |
+| `LLM_MODEL`       | `mistral`                | Ollama model for answers             |
+| `EMBED_MODEL`     | `nomic-embed-text`       | Ollama model for embeddings          |
+| `CHUNK_SIZE`      | `800`                    | Max characters per chunk             |
+| `CHUNK_OVERLAP`   | `120`                    | Overlap between chunks (in chars)    |
+| `TOP_K`           | `5`                      | Number of chunks retrieved per query |
+| `TEMPERATURE`     | `0.2`                    | LLM sampling temperature (low = more consistent, grounded answers) |
+| `SERVER_PORT`     | `3001`                   | Port for the API server (`pnpm run server`) |
 
 To use a different LLM (e.g. llama3, codellama):
 
@@ -146,8 +170,14 @@ rag-playground/
 │   ├── embed.js        # Ollama embeddings instance
 │   ├── vectorStore.js  # connects to an existing ChromaDB collection
 │   ├── indexRepo.js    # full indexing pipeline
-│   ├── ask.js          # retrieval + LLM call
-│   └── cli.js          # CLI entry point (single question or interactive)
+│   ├── ask.js          # retrieval + LLM call (accepts a model override, returns timing/token stats)
+│   ├── cli.js          # CLI entry point (single question or interactive)
+│   └── server.js       # Express API (/api/ask, /api/models) used by the web UI
+├── web/                # Vite web UI — compare two models side by side
+│   ├── index.html
+│   └── src/
+│       ├── main.js     # fetches /api/models and /api/ask, renders markdown answers
+│       └── style.css
 ├── tests/
 │   ├── chunk.test.js
 │   └── loadFiles.test.js
@@ -169,12 +199,16 @@ rag-playground/
 4. Generates an embedding vector for each chunk via Ollama
 5. Stores chunks + embeddings + metadata in ChromaDB (clears previous index first, so no duplicates)
 
-**Querying** (`pnpm run ask`):
+**Querying** (`pnpm run ask`, or the web UI):
 
 1. Embeds your question using the same model
 2. Searches ChromaDB for the `TOP_K` most semantically similar chunks
-3. Builds a prompt with those chunks as context
-4. Sends to the local Ollama LLM and returns the answer
+3. Builds a prompt with those chunks as context (instructing the model to answer in the
+   same language as the question)
+4. Calls Ollama's `/api/generate` directly (not through LangChain) so it can return the
+   answer plus response time, prompt/completion token counts, and tokens/sec
+5. The web UI can send the same question to two different local models at once and show
+   both answers, their sources, and their stats side by side
 
 ---
 
