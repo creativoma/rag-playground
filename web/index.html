@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAG Playground</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>RAG Playground</h1>
+        <p>Ask questions about this codebase. Compare two models side by side.</p>
+      </header>
+
+      <div id="columns">
+        <section class="column" data-column="a">
+          <div class="column-header">
+            <label for="model-a">Model A</label>
+            <select id="model-a"></select>
+          </div>
+          <div class="messages" id="messages-a"></div>
+        </section>
+        <section class="column" data-column="b">
+          <div class="column-header">
+            <label for="model-b">Model B</label>
+            <select id="model-b"></select>
+          </div>
+          <div class="messages" id="messages-b"></div>
+        </section>
+      </div>
+
+      <form id="ask-form">
+        <input id="question" type="text" placeholder="Ask something..." autocomplete="off" />
+        <button type="submit">Ask</button>
+      </form>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
